@@ -4,6 +4,11 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   output: 'standalone',
   serverExternalPackages: ['sharp'],
+  // Comma-separated hostnames (e.g. a LAN IP) allowed to load dev assets.
+  allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   async headers() {
     return [
       {

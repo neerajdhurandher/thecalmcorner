@@ -5,14 +5,30 @@ import {
   validateCatalogRows,
 } from '../src/catalog/importCatalog'
 import { validatePincodeRows } from '../src/catalog/importPincodes'
-import { parseBoolean, rupeesToPaise } from '../src/lib/csv'
+import { MAX_CSV_BYTES, parseBoolean, rupeesToPaise } from '../src/lib/csv'
 import { buildProductWhere } from '../src/search/products'
+import { readCsvBody } from '../src/endpoints/csvImport'
 
 const HEADER =
   'product_slug,product_title,product_type,shipping_class,sku,price_inr,mrp_inr,opening_stock'
 const csv = (...rows: string[]) => [HEADER, ...rows].join('\n')
 
 describe('CSV helpers', () => {
+  it('limits CSV files by UTF-8 bytes, not JavaScript characters', () => {
+    const text = `pincode\n${'😀'.repeat(250_001)}`
+    expect(text.length).toBeLessThan(MAX_CSV_BYTES)
+    expect(validatePincodeRows(text).errors[0]).toMatchObject({
+      row: 0,
+      message: 'File is larger than 1 MB.',
+    })
+  })
+
+  it('stops reading request bodies after the byte limit', async () => {
+    const body = new Blob([new Uint8Array(MAX_CSV_BYTES + 1)]).stream()
+    await expect(readCsvBody(body)).resolves.toEqual({ status: 'too_large' })
+    await expect(readCsvBody(null)).resolves.toEqual({ status: 'empty' })
+  })
+
   it('converts rupees to paise exactly', () => {
     expect(rupeesToPaise('499')).toBe(49900)
     expect(rupeesToPaise('499.5')).toBe(49950)

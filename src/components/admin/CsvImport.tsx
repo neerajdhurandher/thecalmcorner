@@ -27,7 +27,7 @@ export function CsvImport({ endpoint, title, templateHref }: Props) {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'text/csv' },
-        body: await file.text(),
+        body: file,
       })
       setResult((await response.json()) as Result)
     } catch {

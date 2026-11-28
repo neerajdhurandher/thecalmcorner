@@ -15,7 +15,7 @@ export function parseCsv(
   columns: { required: readonly string[]; optional: readonly string[] },
   maxRows: number,
 ): ParsedCsv {
-  if (text.length > MAX_CSV_BYTES) {
+  if (new TextEncoder().encode(text).byteLength > MAX_CSV_BYTES) {
     return {
       rows: [],
       errors: [{ row: 0, message: 'File is larger than 1 MB.' }],

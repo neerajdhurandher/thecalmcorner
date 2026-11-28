@@ -1,9 +1,9 @@
 # The Calm Corner
 
 Single Next.js + Payload application. Phases 1 (foundations) and 2 (admin: catalog, inventory,
-coupons, PIN codes, search) are built. The storefront is still a placeholder; cart, checkout,
-payments and the final design are later phases. All seeded products, PIN codes and the sample
-coupon are synthetic and not for sale.
+coupons, PIN codes, search) are built. The storefront now supports catalog browsing, product
+details, delivery checks and published editorial content. Shopping and customer accounts are not
+yet available. All seeded products, PIN codes and the sample coupon are synthetic and not for sale.
 
 ## Local setup
 
@@ -28,6 +28,23 @@ set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.env` before running the se
 changes an existing user. The seed is local-only and idempotent: it imports
 `data/seed/*.sample.csv` (sample catalog and PIN codes, products left as drafts) and a `WELCOME10`
 coupon.
+
+`data/seed/calm-eight.sample.csv` is a separate, manually imported sample catalog with two live
+plants, two artificial plants, two candles and two live-plant-and-candle duo packs. The eight
+selling prices total ₹2,000; each SKU has 199 units of opening stock. Import it through the catalog
+CSV panel; `pnpm seed` does not load this file. Duo stock is tracked independently, not deducted
+from component stock. These products are drafts for review, not approved launch inventory.
+
+To test from phones or other devices on the same Wi-Fi, find the Mac's LAN IP
+(`ipconfig getifaddr en0`) and start the dev server bound to all interfaces, using that IP in
+place of `192.168.1.10`:
+
+```sh
+SERVER_URL=http://192.168.1.10:3000 ALLOWED_DEV_ORIGINS=192.168.1.10 pnpm dev -H 0.0.0.0
+```
+
+Then open `http://192.168.1.10:3000` on the other device. `ALLOWED_DEV_ORIGINS` (comma-separated
+hostnames) lets Next.js serve dev assets to that host; it has no effect in production builds.
 
 Mailpit captures local mail at `http://localhost:8025`. Local uploads live in `media/`; the
 PostgreSQL Compose volume persists until deliberately removed. `docker compose stop` stops the
@@ -70,6 +87,26 @@ must be allowed to run `CREATE EXTENSION` (or have it pre-installed). Replace th
 with the reviewed Bengaluru list via the import panel before launch. There is no catalog launch
 data in this repository: import the real catalog the same way.
 
+## Storefront (Phase 3)
+
+The home, catalog, search, product, story, journal, care guide and CMS page routes read published
+Payload records on the server. Product options display their own prices; the PIN checker uses enabled
+serviceable PIN codes for live-plant shipping and validates six-digit Indian PIN codes for other
+shipping classes. Catalog prices are entered as rupees in filters and converted to paise internally.
+Pages are rendered dynamically, so published CMS changes appear on the next request without cache
+invalidation. The sitemap includes published content only.
+
+The supplied brand logo appears in the shared header and footer and as the browser icon.
+
+The four supplied lifestyle images are used on the home-page collection cards. This is not yet the
+complete Phase 3 exit gate: the approved launch catalog, remaining photography and self-hosted font
+files still need to be supplied and reviewed. Editorial graphic placeholders and system font
+fallbacks remain elsewhere. CMS draft preview, offer structured data, full visual and accessibility
+sign-off, gift notes, cart, checkout, customer authentication, orders and wishlist remain to be
+completed; the corresponding shopping/account controls explicitly state they are unavailable. The
+mock payment provider and transactional commerce belong to Phase 4. Do not use the sample PIN codes
+as the production serviceability list.
+
 ## Verification
 
 ```sh
@@ -94,6 +131,12 @@ embedded at build time; rebuild with `docker build --build-arg NEXT_PUBLIC_SENTR
 after changing it.
 
 ## Schema and deployment
+
+See the [initial deployment plan](docs/DEPLOYMENT_PLAN.md) for the selected launch
+architecture (Azure Container Apps + Neon + Cloudflare R2 + Brevo), and the
+[cloud deployment plan](docs/CLOUD_DEPLOYMENT_PLAN.md) for native and
+mixed-provider options, free-tier limits, visit-capacity estimates and rollout gates.
+The estimates use explicit assumptions, not measured traffic or a guaranteed zero bill.
 
 After changing Payload schemas, run `pnpm payload migrate:create <name>`, review and commit the
 generated migration and snapshot, then run `pnpm migrate`. Regenerate and commit types and the

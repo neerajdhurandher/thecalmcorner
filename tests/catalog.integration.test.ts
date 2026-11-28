@@ -778,6 +778,44 @@ describe.skipIf(!databaseUrl)('Phase 2 catalog, inventory and coupons', () => {
       expect(page).toMatchObject({ totalDocs: 2, page: 2, totalPages: 2 })
       expect(page.docs.map((d) => d.id)).toEqual([plant.id])
     })
+
+    it('serves published product options and checks live-plant PIN eligibility', async () => {
+      const { getProduct, getVariants, checkDelivery } =
+        await import('../src/storefront/catalog')
+      expect((await getProduct(candle.slug))?.id).toBe(candle.id)
+      expect(await getProduct(slug('search-draft'))).toBeNull()
+      expect(
+        (await getVariants(candle.id)).map((variant) => variant.pricePaise),
+      ).toEqual([70000])
+      const pin = `8${run.slice(-5)}`
+      const record = await payload.create({
+        collection: 'serviceable-pincodes',
+        data: {
+          pincode: pin,
+          city: 'Bengaluru',
+          enabled: true,
+          etaMinDays: 0,
+          etaMaxDays: 1,
+        },
+      })
+      expect(await checkDelivery(pin, 'live_plant_bengaluru')).toMatchObject({
+        ok: true,
+      })
+      await payload.update({
+        collection: 'serviceable-pincodes',
+        id: record.id,
+        data: { enabled: false },
+      })
+      expect(await checkDelivery(pin, 'live_plant_bengaluru')).toMatchObject({
+        ok: false,
+      })
+      expect(await checkDelivery('12345', 'standard')).toMatchObject({
+        ok: false,
+      })
+      expect(await checkDelivery('110001', 'candle_protective')).toMatchObject({
+        ok: true,
+      })
+    })
   })
 
   describe('customers and audit', () => {
