@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "surface-tint": "#566247",
+          "surface-container-high": "#ebe8da",
+          "surface-bright": "#fcfaeb",
+          "surface-container": "#f1eee0",
+          "secondary": "#586249",
+          "on-primary-fixed": "#141f09",
+          "on-tertiary-fixed": "#241a0a",
+          "on-secondary-fixed": "#161e0b",
+          "error": "#ba1a1a",
+          "inverse-primary": "#becbaa",
+          "error-container": "#ffdad6",
+          "surface-variant": "#e5e3d5",
+          "on-tertiary-container": "#d4c0a7",
+          "primary": "#313d25",
+          "secondary-fixed": "#dce7c7",
+          "outline-variant": "#c6c8bd",
+          "on-secondary-fixed-variant": "#404a33",
+          "on-surface-variant": "#454840",
+          "tertiary-fixed-dim": "#d8c3aa",
+          "on-error": "#ffffff",
+          "on-error-container": "#93000a",
+          "on-primary-fixed-variant": "#3f4b31",
+          "secondary-fixed-dim": "#c0cbac",
+          "on-primary-container": "#bac8a7",
+          "tertiary-fixed": "#f5dfc5",
+          "surface-container-highest": "#e5e3d5",
+          "primary-fixed": "#dae7c5",
+          "on-secondary": "#ffffff",
+          "tertiary": "#443725",
+          "on-surface": "#1c1c14",
+          "outline": "#76786f",
+          "inverse-surface": "#313128",
+          "tertiary-container": "#5c4e3a",
+          "on-background": "#1c1c14",
+          "background": "#fcfaeb",
+          "on-secondary-container": "#5e684f",
+          "primary-container": "#48543a",
+          "surface-container-low": "#f7f4e6",
+          "surface": "#fcfaeb",
+          "secondary-container": "#dce7c7",
+          "inverse-on-surface": "#f4f1e3",
+          "on-tertiary-fixed-variant": "#524531",
+          "on-tertiary": "#ffffff",
+          "surface-dim": "#dddacd",
+          "on-primary": "#ffffff",
+          "surface-container-lowest": "#ffffff",
+          "primary-fixed-dim": "#becbaa"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "margin": "3rem",
+          "gutter": "1.5rem",
+          "space-xl": "3rem",
+          "space-lg": "1.75rem",
+          "margin-mobile": "1.25rem",
+          "space-xs": "0.25rem",
+          "space-md": "1rem",
+          "gutter-mobile": "1rem"
+        },
+        "fontFamily": {
+          "subheading": [
+            "Playfair Display"
+          ],
+          "eyebrow": [
+            "Manrope"
+          ],
+          "display-hero-mobile": [
+            "Playfair Display"
+          ],
+          "display-hero": [
+            "Playfair Display"
+          ],
+          "headline-sm": [
+            "Playfair Display"
+          ],
+          "label-md": [
+            "Manrope"
+          ],
+          "headline-lg-mobile": [
+            "Playfair Display"
+          ],
+          "body-lg": [
+            "Manrope"
+          ],
+          "headline-md": [
+            "Playfair Display"
+          ],
+          "label-sm": [
+            "Manrope"
+          ],
+          "body-sm": [
+            "Manrope"
+          ],
+          "headline-lg": [
+            "Playfair Display"
+          ],
+          "body-md": [
+            "Manrope"
+          ]
+        },
+        "fontSize": {
+          "subheading": [
+            "18px",
+            {
+              "lineHeight": "28px",
+              "fontWeight": "400"
+            }
+          ],
+          "eyebrow": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "letterSpacing": "0.18em",
+              "fontWeight": "600"
+            }
+          ],
+          "display-hero-mobile": [
+            "38px",
+            {
+              "lineHeight": "46px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "500"
+            }
+          ],
+          "display-hero": [
+            "56px",
+            {
+              "lineHeight": "64px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-sm": [
+            "22px",
+            {
+              "lineHeight": "30px",
+              "fontWeight": "600"
+            }
+          ],
+          "label-md": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-lg-mobile": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "500"
+            }
+          ],
+          "body-lg": [
+            "18px",
+            {
+              "lineHeight": "30px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "28px",
+            {
+              "lineHeight": "36px",
+              "fontWeight": "500"
+            }
+          ],
+          "label-sm": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.08em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-sm": [
+            "13px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-lg": [
+            "40px",
+            {
+              "lineHeight": "48px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "500"
+            }
+          ],
+          "body-md": [
+            "15px",
+            {
+              "lineHeight": "24px",
+              "fontWeight": "400"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><div class="w-full bg-primary-container text-on-primary text-center py-2 px-margin-mobile md:px-margin"><p class="font-eyebrow text-eyebrow uppercase tracking-widest text-on-primary">Thoughtfully curated for your spaces. A little green. A little glow. A lot of calm.</p></div><header class="sticky top-0 w-full z-40 bg-surface/90 backdrop-blur-xl shadow-[0_12px_32px_-4px_rgba(41,41,32,0.07)]"><div class="h-20 max-w-7xl mx-auto px-margin-mobile md:px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-primary"><span class="material-symbols-outlined text-xl">spa</span></div><a class="flex flex-col" data-path="home" href="#"><span class="font-headline-sm text-headline-sm tracking-wide text-primary uppercase">The Calm Corner</span><span class="font-eyebrow text-eyebrow text-on-surface-variant uppercase tracking-widest">Botanicals &amp; Soy Lights</span></a></div><nav class="hidden lg:flex items-center gap-space-lg" data-active-classes="text-primary font-semibold border-b-2 border-primary"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="home" href="#">Home</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="shop-all" href="#">Shop All</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="the-green-edit-plants" href="#">The Green Edit</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="the-glow-edit-candles" href="#">The Glow Edit</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="the-calm-duo-combos" href="#">The Calm Duo</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-1 transition-colors" data-path="our-story" href="#">Our Story</a></nav><div class="flex items-center gap-space-md"><div class="hidden sm:flex items-center gap-space-xs px-2 py-1 rounded-full bg-surface-container-low text-on-surface"><span class="font-label-sm text-label-sm font-semibold">INR ₹</span></div><button aria-label="Search" class="p-2 text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined">search</span></button><a aria-label="Account" class="p-2 text-on-surface-variant hover:text-on-surface transition-colors" data-path="account" href="#"><span class="material-symbols-outlined">person</span></a><a aria-label="Wishlist" class="relative p-2 text-on-surface-variant hover:text-on-surface transition-colors" data-path="wishlist" href="#"><span class="material-symbols-outlined">favorite</span><span class="absolute top-1 right-1 w-4 h-4 bg-tertiary-container text-on-tertiary rounded-full font-label-sm text-[10px] flex items-center justify-center">2</span></a><a aria-label="Bag" class="relative p-2 text-on-surface-variant hover:text-on-surface transition-colors" data-path="cart" href="#"><span class="material-symbols-outlined">shopping_bag</span><span class="absolute top-1 right-1 w-4 h-4 bg-primary text-on-primary rounded-full font-label-sm text-[10px] flex items-center justify-center">3</span></a><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrA4UuVqW7H1LSmHGvuzcm6r7JdV0GOtGTz9y86vDo8PnjH5zpY8A2K62GG9M_j9ur6OAcnmafNVRb7JAPL8sclUVBsXhbxuRVjikExNUqBIgts-I7x_WyXxsQTG3z2566pEnjWQ1oAx1WZ7Ex_rREw9laVExHgsfL_XyiFZSB4noAoKOSxKdBYO1Isb9HiiQk3LOUi_8qHdHPqGjmUSOxP0UDEJVqCIZVwukfqPYViP8zQbHXkuMHdAtmfj"/></div></div></header><main class="w-full bg-surface"><div class="flex flex-col w-full">
+<section class="w-full py-space-xl px-margin-mobile md:px-margin">
+<div class="max-w-4xl mx-auto bg-surface-container-lowest rounded-xl shadow-[0_12px_32px_-4px_rgba(41,41,32,0.07)] p-space-lg md:p-space-xl relative overflow-hidden">
+<div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-secondary-container/40 blur-2xl pointer-events-none"></div>
+<div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-tertiary-fixed/40 blur-2xl pointer-events-none"></div>
+<div class="relative flex flex-col items-center text-center gap-space-md pb-space-xl">
+<div class="w-16 h-16 rounded-full bg-secondary-container text-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<span class="font-eyebrow text-eyebrow text-primary uppercase tracking-widest">ORDER CONFIRMED • #TCC-8492</span>
+<h1 class="font-headline-lg text-headline-lg text-on-surface max-w-xl">Thank You for Inviting Calm In.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+          Your little green and glow are being lovingly prepared in our Bengaluru studio. A confirmation email with live tracking details has been sent to you.
+        </p>
+</div>
+<div class="relative grid grid-cols-1 md:grid-cols-2 gap-gutter bg-surface-container-low rounded-xl p-space-lg mb-space-xl">
+<div class="flex flex-col gap-space-md justify-between">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">local_shipping</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Estimated Delivery</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Tomorrow, 2:00 PM – 6:00 PM • Climate-Cushioned Courier</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">pin_drop</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Shipping Address</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Indiranagar, Bengaluru 560038</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary mt-0.5">verified_user</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Payment</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Paid via UPI • ₹4,199</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-space-xs">Your Curated Rituals (3)</span>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest p-space-sm rounded-lg">
+<img alt="Golden Pothos in Sandstone Pot" class="w-14 h-14 rounded object-cover flex-shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrC2U_k38UGI8R0fBnYJEyvVGWDh17mlcJASad-WqRFMa8pjqH0HBxGmuz8_E7yJjsDw96KWmwRlEgbqV9mmwD58ih4bw0VkQmd-r4akLTH0PxfUAvlLPGxGL8lYfr7MScmrsSOBpO4SM-mbqWZH8J2rtqDahk3kO_sp0_fZmeIqruVa-NDQypmE4O8802Px9Dd_JAaVrbgEOllIXmFKv92AGD3mBQ6W8j4P4XyWa6Mv"/>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Golden Pothos in Sandstone</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Live Indoor Plant • Qty 1</p>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">₹1,320</span>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest p-space-sm rounded-lg">
+<img alt="Velvet Lavender and Cedarwood Soy Candle" class="w-14 h-14 rounded object-cover flex-shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrCVLPNuNb3hR4HkHKtoeqPZ7a62hpxQ1EfICycu5wrBV_EQplOQ2bBQgL6npZvAzmk-SV6onhfSPNUGm7aHKWgioxsO3x45g_ir4O4VSBFCUZmjZNMeX6qnq1GG7-WcuN61TMMd_gflSdEYR-KvPi1DplEHhntWe0pA7vUGiCzpAX61goLkzGoNrU0mvkVWKhzFwmIsbBBA1BgbhJ20ZCcsgp6EBCEEugEbDsrRkF6IpA"/>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">Velvet Lavender &amp; Cedarwood</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Amber Glass Soy Candle • Qty 1</p>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">₹880</span>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest p-space-sm rounded-lg">
+<img alt="The Desk Sanctuary Duo" class="w-14 h-14 rounded object-cover flex-shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrDbniq_LxOtbFNiUT1lkkMMl6MuOLDf5KNukJIXcu_QPHlHx8H6wn2TI7Wt6saQoVolrpTey50LHAv7XAMv9fHePmB90uEISSU1Vszy1sqnOy5irD-aBAvSwuQOFKWbtU4tc91F4vIHa8dDE1vvXNm5K7MCWu8Bj2ldJHgjFhQeiDqkupV05TcY8AMu2a0uzdXLa4OEZ2nEm0DWeMZQQBbAMmYtZ1RyXphEjoj2dGc-"/>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface font-semibold truncate">The Desk Sanctuary Duo</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Signature Calm Duo • Qty 1</p>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">₹1,999</span>
+</div>
+</div>
+</div>
+<div class="hidden mb-space-xl bg-surface-container rounded-xl p-space-lg" id="tracking-panel">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-eyebrow text-eyebrow text-primary uppercase tracking-widest">Live Studio Dispatch</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Updated just now</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-base">check</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Order Received</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Bengaluru Studio</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="w-8 h-8 rounded-full bg-secondary-container text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-base">potted_plant</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Botanical Prep</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">In Progress</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm opacity-60">
+<span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-base">local_shipping</span>
+</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Courier Handover</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tomorrow Morning</span>
+</div>
+</div>
+</div>
+</div>
+<div class="relative flex flex-col sm:flex-row items-center justify-center gap-space-md">
+<button class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold transition-colors cursor-pointer" id="track-order-btn" type="button">
+          Track Your Order
+        </button>
+<a class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md font-semibold text-center transition-colors" href="#suggestions">
+          Continue Shopping
+        </a>
+</div>
+</div>
+</section>
+<section class="w-full bg-surface-container-low py-space-xl px-margin-mobile md:px-margin" id="suggestions">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm mb-space-xl">
+<div class="flex flex-col gap-space-xs">
+<span class="font-eyebrow text-eyebrow text-primary uppercase tracking-widest">Curated Pairings</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Continue Shopping — Curated Suggestions for Your Space</h2>
+</div>
+<a class="font-label-md text-label-md text-primary hover:text-primary-container font-semibold inline-flex items-center gap-space-xs transition-colors" data-path="shop-all" href="#">
+<span>View All Rituals</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-[0_12px_32px_-4px_rgba(41,41,32,0.09)] transition-all duration-300 flex flex-col">
+<div class="aspect-[4/5] w-full overflow-hidden bg-surface-container">
+<img alt="Fiddle Leaf Stems in Stoneware" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrBic4-bXC6LXHmC61ZQqVvDzu2EhGCgAPKudRkepcmsb0Dz6m3II1vlm6G-CAG0ycs8RAhmybKGymYP6USbWKlMH9gcjeXKg9Sy8AiIk35Zankz_LvWfV1UK-v5Wg_T2gXDbgUh76IugjwcSalikiGhn2A83P5PITyRLYZ9bpQLSzY6M6IST7QKDGYPKXXSLf7aGvOrU_iwat8iDo0_N0aaHx2oGYltMdsc9czbufsiig"/>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Fiddle Leaf Stems in Stoneware</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Zero Care Botanical • ₹1,650</p>
+</div>
+<button class="add-to-bag-btn w-full py-2.5 rounded-full bg-surface-container-high hover:bg-primary text-primary hover:text-on-primary font-label-md text-label-md font-semibold transition-colors cursor-pointer" type="button">
+              Add to Bag
+            </button>
+</div>
+</article>
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-[0_12px_32px_-4px_rgba(41,41,32,0.09)] transition-all duration-300 flex flex-col">
+<div class="aspect-[4/5] w-full overflow-hidden bg-surface-container">
+<img alt="Sweet Neroli and Clementine Soy Candle" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrCi49yx8PTmMD_qbtMQU0QjeYnn4h34oDe0yFFfAXOmyAfN1sKFO3eoxD1WSCWxgDUzi5g7O2yZp3n--uPUMJncZJm0xwn0jETJqkCvfNMxslBpayoHz6GLOEWYV0QPCCgQb3WKTxuCoYDBlETwOSNjcWJwbPWvOx9g1dLnnwxzwVXrzT7fraOef3sD_vT31uoziRO2TgFVH1r3sdQ4LJ09XSomUWtoPS3eJNjc8NA5jQ"/>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Sweet Neroli &amp; Clementine</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Essential Oils Soy Candle • ₹880</p>
+</div>
+<button class="add-to-bag-btn w-full py-2.5 rounded-full bg-surface-container-high hover:bg-primary text-primary hover:text-on-primary font-label-md text-label-md font-semibold transition-colors cursor-pointer" type="button">
+              Add to Bag
+            </button>
+</div>
+</article>
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-[0_12px_32px_-4px_rgba(41,41,32,0.09)] transition-all duration-300 flex flex-col">
+<div class="aspect-[4/5] w-full overflow-hidden bg-surface-container">
+<img alt="Snake Zeylanica in Terracotta" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrBcVQkGO7QGMzWxvi9QTLVZ2D7rYTSWnG6sCZoZkPd83t5CetQF9KsCUs6aq0zHR0DsdtsLHy3Libhu2oujFO-P0zGdorlOo6iWk6GGsw-BtBnnYMVcR_SkHp3gINSYAkDZKcSr9-OXVP9W3wHhYaZn1GYp4sEX70UaJ-2D0ywrs-ypAi_MNc1LiSjfH8eySpQU_urzaCGcxRNyOrH1vI-QOYRTQAeo4N3HdXK-EkyTQw"/>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Snake Zeylanica in Terracotta</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Live Air-Purifying Plant • ₹1,100</p>
+</div>
+<button class="add-to-bag-btn w-full py-2.5 rounded-full bg-surface-container-high hover:bg-primary text-primary hover:text-on-primary font-label-md text-label-md font-semibold transition-colors cursor-pointer" type="button">
+              Add to Bag
+            </button>
+</div>
+</article>
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-[0_12px_32px_-4px_rgba(41,41,32,0.09)] transition-all duration-300 flex flex-col">
+<div class="aspect-[4/5] w-full overflow-hidden bg-surface-container">
+<img alt="The Desk Sanctuary Duo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrDbniq_LxOtbFNiUT1lkkMMl6MuOLDf5KNukJIXcu_QPHlHx8H6wn2TI7Wt6saQoVolrpTey50LHAv7XAMv9fHePmB90uEISSU1Vszy1sqnOy5irD-aBAvSwuQOFKWbtU4tc91F4vIHa8dDE1vvXNm5K7MCWu8Bj2ldJHgjFhQeiDqkupV05TcY8AMu2a0uzdXLa4OEZ2nEm0DWeMZQQBbAMmYtZ1RyXphEjoj2dGc-"/>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">The Desk Sanctuary Duo</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Signature Calm Duo • ₹1,999</p>
+</div>
+<button class="add-to-bag-btn w-full py-2.5 rounded-full bg-surface-container-high hover:bg-primary text-primary hover:text-on-primary font-label-md text-label-md font-semibold transition-colors cursor-pointer" type="button">
+              Add to Bag
+            </button>
+</div>
+</article>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    const trackBtn = document.getElementById('track-order-btn');
+    const trackingPanel = document.getElementById('tracking-panel');
+    if (trackBtn && trackingPanel) {
+      trackBtn.addEventListener('click', function () {
+        const isHidden = trackingPanel.classList.contains('hidden');
+        trackingPanel.classList.toggle('hidden');
+        trackBtn.textContent = isHidden ? 'Hide Tracking Details' : 'Track Your Order';
+      });
+    }
+
+    const addButtons = document.querySelectorAll('.add-to-bag-btn');
+    addButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.dataset.added === 'true') return;
+        btn.dataset.added = 'true';
+        btn.textContent = 'Added to Bag ✓';
+        btn.classList.remove('bg-surface-container-high', 'text-primary');
+        btn.classList.add('bg-primary', 'text-on-primary');
+      });
+    });
+  })();
+</script></main><aside class="hidden fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface-container-lowest shadow-2xl flex flex-col" id="mini-cart-drawer"><div class="p-space-lg flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary">shopping_bag</span><h3 class="font-headline-sm text-headline-sm text-on-surface">Your Ritual Bag</h3><span class="font-label-sm text-label-sm text-on-surface-variant">(3)</span></div><button class="text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined">close</span></button></div><div class="flex-1 overflow-y-auto p-space-lg flex flex-col gap-space-md"><div class="p-space-sm rounded-lg bg-surface-container flex gap-space-md"><div class="w-16 h-20 rounded bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">potted_plant</span></div><div class="flex-1 flex flex-col justify-between"><div class="flex justify-between items-start"><span class="font-label-md text-label-md text-on-surface font-semibold">Fiddle Leaf Fig &amp; Terracotta</span><button class="text-outline hover:text-error" type="button"><span class="material-symbols-outlined text-base">delete</span></button></div><span class="font-body-sm text-body-sm text-on-surface-variant">Hand-glazed Planter</span><span class="font-label-md text-label-md text-primary font-semibold">₹2,450</span></div></div></div><div class="p-space-lg bg-surface-container-low flex flex-col gap-space-sm"><div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Subtotal</span><span class="font-headline-sm text-headline-sm text-on-surface font-semibold">₹5,850</span></div><a class="w-full py-3 rounded-full bg-primary hover:bg-primary-container text-on-primary text-center font-label-md text-label-md font-semibold transition-colors" data-path="checkout" href="#">Proceed to Checkout</a></div></aside><div class="hidden fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex items-start justify-center pt-24 px-margin-mobile" id="search-modal"><div class="w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-2xl p-space-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm pb-space-sm"><span class="material-symbols-outlined text-on-surface-variant">search</span><input class="w-full bg-transparent font-subheading text-subheading text-on-surface placeholder:text-outline focus:outline-none" placeholder="Search plants, artisan candles, rituals..." type="text"/><button class="text-on-surface-variant hover:text-on-surface" type="button"><span class="material-symbols-outlined">close</span></button></div><div class="flex flex-wrap gap-space-xs pt-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mr-2 self-center">Suggested:</span><span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">Monstera Deliciosa</span><span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">Amber Soy Candle</span><span class="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">Evening Serenity Duo</span></div></div></div><a aria-label="Chat on WhatsApp" class="fixed bottom-6 right-6 z-30 flex items-center gap-space-xs px-4 py-3 rounded-full bg-secondary text-on-secondary shadow-[0_12px_32px_-4px_rgba(41,41,32,0.18)] hover:bg-primary transition-colors" href="https://wa.me/919999999999" rel="noopener noreferrer" target="_blank"><span class="material-symbols-outlined text-xl">chat</span><span class="font-label-md text-label-md font-semibold">Chat with us</span></a><footer class="w-full bg-surface-container-low pt-space-xl pb-space-lg"><div class="max-w-7xl mx-auto px-margin-mobile md:px-margin grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter mb-space-xl"><div class="lg:col-span-2 flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">spa</span></div><span class="font-headline-sm text-headline-sm text-primary uppercase tracking-wide">The Calm Corner</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Slow down and inhabit the quiet rhythm of nature. We craft botanical spaces and clean, soy-wax fragrances designed to replenish everyday tranquility.</p><div class="flex items-center gap-space-xs text-on-surface-variant"><span class="material-symbols-outlined text-base text-primary">pin_drop</span><span class="font-label-sm text-label-sm font-semibold text-on-surface">Handcrafted &amp; Rooted in Bengaluru, India</span></div></div><div class="flex flex-col gap-space-sm"><h4 class="font-eyebrow text-eyebrow text-primary uppercase tracking-widest">Shop Collections</h4><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="shop-all" href="#">Live Indoor Plants</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="the-green-edit-plants" href="#">Artificial Botanical Stems</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="the-glow-edit-candles" href="#">Scented Soy Candles</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="the-calm-duo-combos" href="#">The Calm Duos &amp; Gift Sets</a></div><div class="flex flex-col gap-space-sm"><h4 class="font-eyebrow text-eyebrow text-primary uppercase tracking-widest">Customer Care</h4><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="customer-care" href="#">Care &amp; Repotting Guides</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="customer-care" href="#">Shipping &amp; PAN India Returns</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="customer-care" href="#">Check PIN Code Delivery</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" data-path="customer-care" href="#">Frequently Asked Questions</a></div><div class="flex flex-col gap-space-md"><h4 class="font-eyebrow text-eyebrow text-primary uppercase tracking-widest">Stay in Our Little Corner</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Receive notes on plant care rituals, seasonal launches, and quiet reflections.</p><div class="flex flex-col gap-space-xs"><div class="flex items-center rounded-full bg-surface p-1 shadow-sm"><input class="w-full px-3 bg-transparent text-on-surface text-body-sm placeholder:text-outline focus:outline-none" placeholder="Your email address" type="email"/><button class="px-4 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" type="button">Join</button></div></div><div class="flex items-center gap-space-sm text-on-surface-variant"><span class="font-label-sm text-label-sm font-medium">@thecalmcorner.life</span></div></div></div><div class="max-w-7xl mx-auto px-margin-mobile md:px-margin pt-space-lg flex flex-col md:flex-row justify-between items-center gap-space-sm text-on-surface-variant"><span class="font-label-sm text-label-sm">© 2024 The Calm Corner Private Limited. All rights reserved.</span><div class="flex gap-space-md"><a class="font-label-sm text-label-sm hover:text-primary" data-path="customer-care" href="#">Privacy Policy</a><a class="font-label-sm text-label-sm hover:text-primary" data-path="customer-care" href="#">Terms of Living</a><a class="font-label-sm text-label-sm hover:text-primary" data-path="customer-care" href="#">Sustainability</a></div></div></footer>
+</body></html>

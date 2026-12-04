@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react'
 import { checkProductDelivery } from '../../app/(storefront)/products/actions'
 import { formatPrice } from '../../storefront/utils'
+import { AddToBagForm } from './CartControls'
 
 type Option = {
   id: number
@@ -23,10 +24,24 @@ export function ProductOptions({
 }) {
   const [selectedId, setSelectedId] = useState(variants[0]?.id)
   const selected = variants.find((variant) => variant.id === selectedId)
-  const [delivery, action, pending] = useActionState(checkProductDelivery, {
-    ok: false,
-    message: '',
-  })
+  const [pincode, setPincode] = useState('')
+  const [delivery, action, pending] = useActionState(
+    async (
+      previous: { ok: boolean; message: string; pincode: string },
+      formData: FormData,
+    ) => ({
+      ...(await checkProductDelivery(previous, formData)),
+      pincode: String(formData.get('pincode') ?? ''),
+    }),
+    { ok: false, message: '', pincode: '' },
+  )
+  const showDelivery =
+    !pending && delivery.message !== '' && delivery.pincode === pincode
+  const deliveryState = showDelivery
+    ? delivery.ok
+      ? 'success'
+      : 'error'
+    : undefined
   return (
     <div className="purchase-panel">
       {selected ? (
@@ -57,34 +72,67 @@ export function ProductOptions({
       ) : (
         <p>Product options are currently unavailable.</p>
       )}
-      <form action={action} className="delivery-check">
+      <form
+        action={action}
+        className="delivery-check"
+        data-state={deliveryState}
+      >
         <label htmlFor="pincode">Check PIN code delivery</label>
         <input type="hidden" name="product" value={slug} />
         <div>
-          <input
-            id="pincode"
-            name="pincode"
-            inputMode="numeric"
-            pattern="[1-9][0-9]{5}"
-            maxLength={6}
-            required
-            placeholder="e.g. 560001"
-          />
+          <span className="delivery-input">
+            <input
+              id="pincode"
+              name="pincode"
+              inputMode="numeric"
+              pattern="[1-9][0-9]{5}"
+              maxLength={6}
+              required
+              placeholder="e.g. 560001"
+              value={pincode}
+              onChange={(event) => setPincode(event.target.value)}
+              aria-describedby="delivery-message"
+              aria-invalid={deliveryState === 'error' ? true : undefined}
+            />
+            {showDelivery && (
+              <svg
+                className="delivery-indicator"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d={delivery.ok ? 'm8 12 3 3 5-6' : 'm9 9 6 6m0-6-6 6'} />
+              </svg>
+            )}
+          </span>
           <button className="button" type="submit" disabled={pending}>
             {pending ? 'Checking…' : 'Check'}
           </button>
         </div>
-        <p role="status" aria-live="polite">
-          {delivery.message}
+        <p
+          id="delivery-message"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {showDelivery && (
+            <>
+              <strong>
+                {delivery.ok
+                  ? 'Good news! We deliver to your PIN code.'
+                  : 'Sorry, delivery is unavailable.'}
+              </strong>{' '}
+              {delivery.message}
+            </>
+          )}
         </p>
       </form>
-      <div className="purchase-notice">
-        <strong>Shopping is not yet available.</strong>
-        <p>Bag, gift options and checkout are being prepared.</p>
-      </div>
-      <button className="button full-width" type="button" disabled>
-        Add to bag
-      </button>
+      {selected && <AddToBagForm key={selected.id} variantId={selected.id} />}
     </div>
   )
 }

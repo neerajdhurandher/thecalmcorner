@@ -2,8 +2,9 @@
 
 Single Next.js + Payload application. Phases 1 (foundations) and 2 (admin: catalog, inventory,
 coupons, PIN codes, search) are built. The storefront now supports catalog browsing, product
-details, delivery checks and published editorial content. Shopping and customer accounts are not
-yet available. All seeded products, PIN codes and the sample coupon are synthetic and not for sale.
+details, delivery checks, published editorial content, a shopping bag and a development-only
+checkout. Customer accounts and live payments are not yet available. All seeded products, PIN codes
+and the sample coupon are synthetic and not for sale.
 
 ## Local setup
 
@@ -32,8 +33,21 @@ coupon.
 `data/seed/calm-eight.sample.csv` is a separate, manually imported sample catalog with two live
 plants, two artificial plants, two candles and two live-plant-and-candle duo packs. The eight
 selling prices total ₹2,000; each SKU has 199 units of opening stock. Import it through the catalog
-CSV panel; `pnpm seed` does not load this file. Duo stock is tracked independently, not deducted
-from component stock. These products are drafts for review, not approved launch inventory.
+CSV panel; `pnpm seed` does not load this file. These products are drafts for review, not approved
+launch inventory.
+
+The CSV importer does not configure bundle components. Before publishing the duos, open each
+product's **Bundle Config**, select **Percent off components**, set **Discount Value** to `0`, and
+add one of each component variant below. Keep the existing Bengaluru live-plant shipping class
+and publish the component products as well.
+
+| Duo SKU               | Component SKUs (quantity 1 each)       | Duo price |
+| --------------------- | -------------------------------------- | --------: |
+| `CALM-DUO-SPIDER-LAV` | `CALM-SPIDER-S`, `CALM-CANDLE-LAV-100` |      ₹350 |
+| `CALM-DUO-FERN-VAN`   | `CALM-FERN-S`, `CALM-CANDLE-VAN-150`   |      ₹450 |
+
+Checkout reserves stock from the component SKUs, not the duo's imported stock row. The listed
+duo price must match the sum of the component prices after the bundle discount.
 
 To test from phones or other devices on the same Wi-Fi, find the Mac's LAN IP
 (`ipconfig getifaddr en0`) and start the dev server bound to all interfaces, using that IP in
@@ -49,6 +63,17 @@ hostnames) lets Next.js serve dev assets to that host; it has no effect in produ
 Mailpit captures local mail at `http://localhost:8025`. Local uploads live in `media/`; the
 PostgreSQL Compose volume persists until deliberately removed. `docker compose stop` stops the
 services without deleting data.
+
+To preview the cart and order-placed layouts, add a published item with stock to `/cart`, proceed
+to checkout, and choose **Simulate successful payment**. The cart uses the configured free-delivery
+threshold from **Admin → Store Settings** and the gift-note add-on from **Admin → Sales → Gift
+Note** (default ₹50). Turning on the free offer, optionally until a set date and time, shows the
+price struck through with **Free** in the cart, checkout and order confirmation. The private order
+confirmation shows a tracking link only
+when a courier URL has been entered in the order record.
+
+Checkout shows field-specific errors for invalid delivery details and keeps the entered values
+while you correct them. Apartment or suite details are optional.
 
 ## Admin: catalog, inventory, coupons and PIN codes (Phase 2)
 
@@ -96,7 +121,20 @@ shipping classes. Catalog prices are entered as rupees in filters and converted 
 Pages are rendered dynamically, so published CMS changes appear on the next request without cache
 invalidation. The sitemap includes published content only.
 
+On the home page, featured-product View links open the corresponding product details.
+
 The supplied brand logo appears in the shared header and footer and as the browser icon.
+
+Site images (logo, home-page collection cards, philosophy banner) follow one layout:
+
+- `assets/images/<area>/` holds the source originals (not served). `assets/images/products/` holds
+  reference product shots to upload through Payload Media.
+- `public/images/<area>/` holds the optimized files served at `/images/...`, named
+  `<role>-<subject>` in kebab-case (for example `home/collection-green-edit.webp`). Each mirrors its
+  original's name in `assets/images/`.
+- Components use paths from `src/shared/images.ts` rather than writing paths directly.
+
+Product photos belong in Payload Media (`media/` locally, S3 in production), not in the repository.
 
 The four supplied lifestyle images are used on the home-page collection cards. This is not yet the
 complete Phase 3 exit gate: the approved launch catalog, remaining photography and self-hosted font
@@ -133,7 +171,8 @@ after changing it.
 ## Schema and deployment
 
 See the [initial deployment plan](docs/DEPLOYMENT_PLAN.md) for the selected launch
-architecture (Azure Container Apps + Neon + Cloudflare R2 + Brevo), and the
+architecture (Azure Container Apps + Azure Database for PostgreSQL in Central India,
+Cloudflare R2 + Brevo), and the
 [cloud deployment plan](docs/CLOUD_DEPLOYMENT_PLAN.md) for native and
 mixed-provider options, free-tier limits, visit-capacity estimates and rollout gates.
 The estimates use explicit assumptions, not measured traffic or a guaranteed zero bill.

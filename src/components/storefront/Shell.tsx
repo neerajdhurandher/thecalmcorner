@@ -1,7 +1,10 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { siteImages } from '../../shared/images'
+import { Icon } from './Icon'
+import { MobileToolbar } from './MobileToolbar'
 
-const links = [
+const links: [string, string][] = [
   ['Home', '/'],
   ['Shop All', '/collections/all'],
   ['The Green Edit', '/collections/all?type=live_plant'],
@@ -15,7 +18,7 @@ export function Brand() {
     <Link href="/" className="brand" aria-label="The Calm Corner home">
       <Image
         className="brand-mark"
-        src="/brand/the-calm-corner-logo.png"
+        src={siteImages.brand.logo}
         alt=""
         width={52}
         height={52}
@@ -49,77 +52,25 @@ export function Header({ announcement }: { announcement?: string | null }) {
               </Link>
             ))}
           </nav>
-          <div className="header-tools">
+          <div className="header-tools desktop-tools">
             <Link href="/search" className="header-search" aria-label="Search">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path d="m16 16 5 5" />
-              </svg>
+              <Icon name="search" />
             </Link>
             <Link href="/account" aria-label="Profile">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-              </svg>
+              <Icon name="profile" />
             </Link>
             <Link href="/account/wishlist" aria-label="Saved items">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M20.5 4.5a5 5 0 0 0-7.1 0L12 5.9l-1.4-1.4a5 5 0 0 0-7.1 7.1L12 20l8.5-8.4a5 5 0 0 0 0-7.1Z" />
-              </svg>
+              <Icon name="heart" />
             </Link>
             <Link href="/cart" aria-label="Cart">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M2 3h3l3 13h11l3-10H6M8 16l-1 3h12" />
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="18" cy="21" r="1" />
-              </svg>
+              <Icon name="cart" />
             </Link>
-            <details className="mobile-nav">
-              <summary aria-label="Open menu">☰</summary>
-              <nav aria-label="Mobile navigation">
-                {links.map(([name, href]) => (
-                  <Link key={name} href={href}>
-                    {name}
-                  </Link>
-                ))}
-              </nav>
-            </details>
+          </div>
+          <MobileToolbar links={links.filter(([name]) => name !== 'Home')} />
+          <div className="header-tools header-profile">
+            <Link href="/account" aria-label="Profile">
+              <Icon name="profile" />
+            </Link>
           </div>
         </div>
       </header>

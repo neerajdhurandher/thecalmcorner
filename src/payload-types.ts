@@ -70,6 +70,8 @@ export interface Config {
   collections: {
     users: User;
     customers: Customer;
+    carts: Cart;
+    orders: Order;
     media: Media;
     products: Product;
     variants: Variant;
@@ -83,6 +85,7 @@ export interface Config {
     'care-guides': CareGuide;
     'audit-logs': AuditLog;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -91,6 +94,8 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
+    carts: CartsSelect<false> | CartsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     variants: VariantsSelect<false> | VariantsSelect<true>;
@@ -104,6 +109,7 @@ export interface Config {
     'care-guides': CareGuidesSelect<false> | CareGuidesSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -114,9 +120,13 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'store-settings': StoreSetting;
+    'gift-note-settings': GiftNoteSetting;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
+    'gift-note-settings': GiftNoteSettingsSelect<false> | GiftNoteSettingsSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -124,7 +134,14 @@ export interface Config {
   };
   user: User | Customer;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      'expire-order-reservations': TaskExpireOrderReservations;
+      'send-order-confirmation': TaskSendOrderConfirmation;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -241,24 +258,65 @@ export interface Customer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "carts".
  */
-export interface Media {
+export interface Cart {
   id: number;
-  alt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
+  sessionTokenHash: string;
+  status: 'active' | 'pending_payment' | 'completed' | 'expired';
+  expiresAt: string;
+  pincode?: string | null;
+  couponCode?: string | null;
+  giftEnabled?: boolean | null;
+  giftRecipient?: string | null;
+  giftMessage?: string | null;
+  items?:
+    | {
+        variant: number | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variants".
+ */
+export interface Variant {
+  id: number;
+  product: number | Product;
+  /**
+   * Uppercase letters, numbers, ".", "_" or "-".
+   */
+  sku: string;
+  size?: string | null;
+  /**
+   * Planter/vessel finish, e.g. "speckled sandstone".
+   */
+  finish?: string | null;
+  scent?: string | null;
+  /**
+   * Final selling price in paise (₹1 = 100 paise); no GST is calculated.
+   */
+  pricePaise: number;
+  /**
+   * Original/MRP price in paise; must be ≥ price.
+   */
+  compareAtPaise?: number | null;
+  /**
+   * Weight in grams.
+   */
+  weightG?: number | null;
+  dimensions?: {
+    lengthCm?: number | null;
+    widthCm?: number | null;
+    heightCm?: number | null;
+  };
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -314,6 +372,20 @@ export interface Product {
     burnHours?: number | null;
     vessel?: string | null;
   };
+  bundleConfig?: {
+    discountType?: ('percent' | 'fixed') | null;
+    /**
+     * Percent (0–100), or fixed paise amount, based on the discount type.
+     */
+    discountValue?: number | null;
+    items?:
+      | {
+          variant: number | Variant;
+          quantity: number;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
    * Extra words customers might search for.
    */
@@ -329,6 +401,27 @@ export interface Product {
   };
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -392,83 +485,92 @@ export interface CareGuide {
   createdAt: string;
 }
 /**
+ * Order totals and payment state are snapshots. Use commerce actions to cancel or fulfil so stock remains correct.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "variants".
+ * via the `definition` "orders".
  */
-export interface Variant {
+export interface Order {
   id: number;
-  product: number | Product;
+  orderNumber: string;
+  accessTokenHash: string;
+  cart: number | Cart;
+  status: 'pending_payment' | 'paid' | 'processing' | 'fulfilled' | 'cancelled' | 'payment_failed';
+  paymentStatus: 'pending' | 'paid' | 'failed' | 'partially_refunded' | 'refunded';
+  paymentProvider: 'mock';
+  providerOrderId?: string | null;
+  paymentId?: string | null;
+  idempotencyKey: string;
+  email: string;
+  recipient: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string | null;
+  city: string;
+  state: string;
+  pincode: string;
+  items: {
+    variant: number | Variant;
+    productTitle: string;
+    sku: string;
+    quantity: number;
+    /**
+     * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
+     */
+    unitPricePaise: number;
+    /**
+     * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
+     */
+    lineDiscountPaise: number;
+    id?: string | null;
+  }[];
+  stockReservations?:
+    | {
+        variant: number | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * Uppercase letters, numbers, ".", "_" or "-".
+   * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
    */
-  sku: string;
-  size?: string | null;
+  subtotalPaise: number;
   /**
-   * Planter/vessel finish, e.g. "speckled sandstone".
+   * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
    */
-  finish?: string | null;
-  scent?: string | null;
+  discountPaise: number;
   /**
-   * Final selling price in paise (₹1 = 100 paise); no GST is calculated.
+   * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
    */
-  pricePaise: number;
+  shippingPaise: number;
   /**
-   * Original/MRP price in paise; must be ≥ price.
+   * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
    */
-  compareAtPaise?: number | null;
+  giftNotePaise: number;
   /**
-   * Weight in grams.
+   * Regular gift-note price when the order was placed; shown struck through if the note was free.
    */
-  weightG?: number | null;
-  dimensions?: {
-    lengthCm?: number | null;
-    widthCm?: number | null;
-    heightCm?: number | null;
+  giftNoteRegularPaise: number;
+  /**
+   * Amount in paise (₹1 = 100 paise), e.g. 49900 for ₹499.
+   */
+  totalPaise: number;
+  couponCode?: string | null;
+  coupon?: (number | null) | Coupon;
+  couponCounted?: boolean | null;
+  giftEnabled?: boolean | null;
+  giftRecipient?: string | null;
+  giftMessage?: string | null;
+  reservationExpiresAt: string;
+  tracking?: {
+    carrier?: string | null;
+    trackingNumber?: string | null;
+    trackingUrl?: string | null;
+    shippedAt?: string | null;
   };
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Quantities change only through Stock adjustments (with a reason). You can edit the low-stock threshold here.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stock-levels".
- */
-export interface StockLevel {
-  id: number;
-  variant: number | Variant;
-  location: string;
-  onHand: number;
-  reserved: number;
-  available: number;
-  lowStockThreshold: number;
-  isLowStock?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Add or remove stock here. Entries are permanent; fix mistakes with a new adjustment.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stock-adjustments".
- */
-export interface StockAdjustment {
-  id: number;
-  variant: number | Variant;
-  location: string;
-  /**
-   * Units to add (positive) or remove (negative).
-   */
-  delta: number;
-  reason: 'opening_stock' | 'restock' | 'damage' | 'loss' | 'correction' | 'return_to_stock' | 'other';
-  /**
-   * Required for loss, correction and other.
-   */
-  note?: string | null;
-  stockLevel?: (number | null) | StockLevel;
-  previousOnHand?: number | null;
-  newOnHand?: number | null;
+  paidAt?: string | null;
+  confirmationEmailSentAt?: string | null;
+  cancelledAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -519,6 +621,49 @@ export interface Coupon {
    */
   eligibleProducts?: (number | Product)[] | null;
   eligibleCollections?: (number | ProductCollection)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Quantities change only through Stock adjustments (with a reason). You can edit the low-stock threshold here.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-levels".
+ */
+export interface StockLevel {
+  id: number;
+  variant: number | Variant;
+  location: string;
+  onHand: number;
+  reserved: number;
+  available: number;
+  lowStockThreshold: number;
+  isLowStock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Add or remove stock here. Entries are permanent; fix mistakes with a new adjustment.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-adjustments".
+ */
+export interface StockAdjustment {
+  id: number;
+  variant: number | Variant;
+  location: string;
+  /**
+   * Units to add (positive) or remove (negative).
+   */
+  delta: number;
+  reason: 'opening_stock' | 'restock' | 'damage' | 'loss' | 'correction' | 'return_to_stock' | 'other';
+  /**
+   * Required for loss, correction and other.
+   */
+  note?: string | null;
+  stockLevel?: (number | null) | StockLevel;
+  previousOnHand?: number | null;
+  newOnHand?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -649,6 +794,107 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'expire-order-reservations' | 'send-order-confirmation';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'expire-order-reservations' | 'send-order-confirmation') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -661,6 +907,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'customers';
         value: number | Customer;
+      } | null)
+    | ({
+        relationTo: 'carts';
+        value: number | Cart;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
       } | null)
     | ({
         relationTo: 'media';
@@ -836,6 +1090,96 @@ export interface CustomersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "carts_select".
+ */
+export interface CartsSelect<T extends boolean = true> {
+  sessionTokenHash?: T;
+  status?: T;
+  expiresAt?: T;
+  pincode?: T;
+  couponCode?: T;
+  giftEnabled?: T;
+  giftRecipient?: T;
+  giftMessage?: T;
+  items?:
+    | T
+    | {
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  accessTokenHash?: T;
+  cart?: T;
+  status?: T;
+  paymentStatus?: T;
+  paymentProvider?: T;
+  providerOrderId?: T;
+  paymentId?: T;
+  idempotencyKey?: T;
+  email?: T;
+  recipient?: T;
+  phone?: T;
+  addressLine1?: T;
+  addressLine2?: T;
+  city?: T;
+  state?: T;
+  pincode?: T;
+  items?:
+    | T
+    | {
+        variant?: T;
+        productTitle?: T;
+        sku?: T;
+        quantity?: T;
+        unitPricePaise?: T;
+        lineDiscountPaise?: T;
+        id?: T;
+      };
+  stockReservations?:
+    | T
+    | {
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
+  subtotalPaise?: T;
+  discountPaise?: T;
+  shippingPaise?: T;
+  giftNotePaise?: T;
+  giftNoteRegularPaise?: T;
+  totalPaise?: T;
+  couponCode?: T;
+  coupon?: T;
+  couponCounted?: T;
+  giftEnabled?: T;
+  giftRecipient?: T;
+  giftMessage?: T;
+  reservationExpiresAt?: T;
+  tracking?:
+    | T
+    | {
+        carrier?: T;
+        trackingNumber?: T;
+        trackingUrl?: T;
+        shippedAt?: T;
+      };
+  paidAt?: T;
+  confirmationEmailSentAt?: T;
+  cancelledAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -894,6 +1238,19 @@ export interface ProductsSelect<T extends boolean = true> {
         scentBase?: T;
         burnHours?: T;
         vessel?: T;
+      };
+  bundleConfig?:
+    | T
+    | {
+        discountType?: T;
+        discountValue?: T;
+        items?:
+          | T
+          | {
+              variant?: T;
+              quantity?: T;
+              id?: T;
+            };
       };
   searchKeywords?: T;
   minPricePaise?: T;
@@ -1106,6 +1463,38 @@ export interface PayloadKvSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  meta?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
@@ -1144,6 +1533,52 @@ export interface StoreSetting {
   id: number;
   storeName: string;
   announcement?: string | null;
+  /**
+   * Flat shipping fee in paise (default ₹99); waived at or above the free-shipping threshold.
+   */
+  shippingFeePaise: number;
+  /**
+   * Cart subtotal in paise that qualifies for free shipping (default ₹499).
+   */
+  freeShippingThresholdPaise: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Price and free-offer settings for the handwritten seed-paper gift note shown in the cart.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-note-settings".
+ */
+export interface GiftNoteSetting {
+  id: number;
+  /**
+   * Price in paise (₹1 = 100 paise); default 5000 for ₹50. Shown struck through while the note is free.
+   */
+  pricePaise: number;
+  freeEnabled?: boolean | null;
+  /**
+   * The note is free up to this date and time. Leave empty to keep it free until the option is switched off.
+   */
+  freeUntil?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: number;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1154,6 +1589,30 @@ export interface StoreSetting {
 export interface StoreSettingsSelect<T extends boolean = true> {
   storeName?: T;
   announcement?: T;
+  shippingFeePaise?: T;
+  freeShippingThresholdPaise?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "gift-note-settings_select".
+ */
+export interface GiftNoteSettingsSelect<T extends boolean = true> {
+  pricePaise?: T;
+  freeEnabled?: T;
+  freeUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1167,6 +1626,28 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskExpire-order-reservations".
+ */
+export interface TaskExpireOrderReservations {
+  input?: unknown;
+  output: {
+    releasedOrders?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSend-order-confirmation".
+ */
+export interface TaskSendOrderConfirmation {
+  input: {
+    orderId: number;
+  };
+  output: {
+    sent?: boolean | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

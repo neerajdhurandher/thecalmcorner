@@ -3,12 +3,26 @@ import Link from 'next/link'
 import type { Product } from '../../payload-types'
 import { formatPrice, label, productImage } from '../../storefront/utils'
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  showViewButton = false,
+}: {
+  product: Product
+  showViewButton?: boolean
+}) {
   const image = productImage(product)
+  const productHref = `/products/${product.slug}`
+  const price =
+    product.minPricePaise != null ? (
+      <p className="price">From {formatPrice(product.minPricePaise)}</p>
+    ) : null
+
   return (
-    <article className="product-card">
+    <article
+      className={`product-card${showViewButton ? ' product-card-with-view' : ''}`}
+    >
       <Link
-        href={`/products/${product.slug}`}
+        href={productHref}
         className="product-image"
         aria-label={`View ${product.title}`}
       >
@@ -30,10 +44,21 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-copy">
         <p className="eyebrow">{label(product.type)}</p>
         <h3>
-          <Link href={`/products/${product.slug}`}>{product.title}</Link>
+          <Link href={productHref}>{product.title}</Link>
         </h3>
-        {product.minPricePaise != null && (
-          <p className="price">From {formatPrice(product.minPricePaise)}</p>
+        {showViewButton ? (
+          <div className="product-card-actions">
+            {price}
+            <Link
+              href={productHref}
+              className="button product-card-view"
+              aria-label={`View ${product.title} details`}
+            >
+              View
+            </Link>
+          </div>
+        ) : (
+          price
         )}
       </div>
     </article>

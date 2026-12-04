@@ -604,6 +604,8 @@ The first feature work after the scaffold, built from the Phase 0 admin/coupon s
 
 **Exit gate:** using the mock provider, test orders cover payment success/failure, coupon rules, delivery eligibility (live plant inside/outside the PIN list, PAN-India products), stock contention and cancellation without incorrect stock changes. Taking real payments additionally requires the chosen gateway adapter to pass its sandbox tests.
 
+**Commerce core implementation note:** the MVP cart, checkout and private order confirmation flow use the development-only mock provider. Production checkout remains disabled until a real gateway is selected. Shipping is configurable in Store Settings (default ₹99; free from ₹499 after coupon discount). Paid orders queue an email confirmation, and a scheduled job releases expired stock reservations. WhatsApp remains deferred until a provider and approved templates are selected. Staff can enter tracking in `/admin`; fulfilling a paid order consumes its reserved stock through the role-protected `POST /api/orders/:id/fulfill` endpoint. Database-backed contention and end-to-end checks remain part of the release verification.
+
 ### Phase 5 — Operations and fulfillment (Weeks 9–11)
 1. Complete admin order views and status transitions for payment review, packing, shipment, delivery, cancellation, refund and replacement.
 2. Add stock adjustment and low-stock workflows, fulfillment notes and shipment/tracking visibility.

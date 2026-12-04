@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Payload, PayloadRequest } from 'payload'
 import type { Coupon } from '../../payload-types'
 import type { CouponRule } from './types'
 import { normaliseCode } from './validate'
@@ -27,12 +27,14 @@ export function couponToRule(doc: Coupon): CouponRule {
 export async function findCouponByCode(
   payload: Payload,
   code: string,
+  req?: PayloadRequest,
 ): Promise<CouponRule | null> {
   const { docs } = await payload.find({
     collection: 'coupons',
     where: { code: { equals: normaliseCode(code) } },
     limit: 1,
     depth: 0,
+    req,
     overrideAccess: true,
   })
   return docs[0] ? couponToRule(docs[0]) : null

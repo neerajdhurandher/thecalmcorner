@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Footer, Header } from '../../components/storefront/Shell'
 import { getStore } from '../../storefront/catalog'
 import './storefront.css'
@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: { default: 'The Calm Corner', template: '%s | The Calm Corner' },
   description: 'A little green. A little glow. A lot of calm.',
 }
+
+// Lets the bottom toolbar pad for the iPhone home indicator.
+export const viewport: Viewport = { viewportFit: 'cover' }
 
 export const dynamic = 'force-dynamic'
 

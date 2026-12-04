@@ -1,4 +1,4 @@
-import type { Media, Product } from '../payload-types'
+import type { Media, Product, Variant } from '../payload-types'
 import type { CatalogFilters } from '../search/products'
 import { LIGHT_LEVELS, PRODUCT_TYPES } from '../catalog/rules'
 
@@ -15,6 +15,22 @@ export function productImage(product: Product): Media | null {
 }
 
 export const label = (value: string) => value.replace(/_/g, ' ')
+
+export const collectionLabel: Record<Product['type'], string> = {
+  live_plant: 'The Green Edit',
+  artificial_plant: 'Artificial Botanicals',
+  candle: 'The Glow Edit',
+  bundle: 'The Calm Duo',
+}
+
+export function variantDescription(
+  variant: Pick<Variant, 'size' | 'finish' | 'scent' | 'sku'>,
+) {
+  return (
+    [variant.size, variant.finish, variant.scent].filter(Boolean).join(' · ') ||
+    variant.sku
+  )
+}
 
 type SearchParams = Record<string, string | string[] | undefined>
 

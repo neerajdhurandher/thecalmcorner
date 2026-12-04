@@ -188,6 +188,43 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: 'bundleConfig',
+      type: 'group',
+      admin: { condition: (data) => data?.type === 'bundle' },
+      fields: [
+        {
+          name: 'discountType',
+          type: 'select',
+          defaultValue: 'percent',
+          options: [
+            { value: 'percent', label: 'Percent off components' },
+            { value: 'fixed', label: 'Fixed amount off components' },
+          ],
+        },
+        integerField('discountValue', {
+          min: 0,
+          admin: {
+            description:
+              'Percent (0–100), or fixed paise amount, based on the discount type.',
+          },
+        }),
+        {
+          name: 'items',
+          type: 'array',
+          minRows: 1,
+          fields: [
+            {
+              name: 'variant',
+              type: 'relationship',
+              relationTo: 'variants',
+              required: true,
+            },
+            integerField('quantity', { required: true, min: 1, max: 20 }),
+          ],
+        },
+      ],
+    },
+    {
       name: 'searchKeywords',
       type: 'text',
       admin: { description: 'Extra words customers might search for.' },

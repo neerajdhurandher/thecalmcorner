@@ -9,10 +9,12 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { AuditLogs } from './collections/AuditLogs'
 import { CareGuides } from './collections/CareGuides'
+import { Carts } from './collections/Carts'
 import { Coupons } from './collections/Coupons'
 import { Customers } from './collections/Customers'
 import { JournalPosts } from './collections/JournalPosts'
 import { Media } from './collections/Media'
+import { Orders } from './collections/Orders'
 import { Pages } from './collections/Pages'
 import { ProductCollections } from './collections/ProductCollections'
 import { Products } from './collections/Products'
@@ -21,7 +23,12 @@ import { StockAdjustments } from './collections/StockAdjustments'
 import { StockLevels } from './collections/StockLevels'
 import { Users } from './collections/Users'
 import { Variants } from './collections/Variants'
+import { GiftNoteSettings } from './globals/GiftNoteSettings'
 import { StoreSettings } from './globals/StoreSettings'
+import {
+  expireOrderReservationsTask,
+  sendOrderConfirmationTask,
+} from './commerce/jobs'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const secret = process.env.PAYLOAD_SECRET
@@ -81,6 +88,8 @@ export default buildConfig({
   collections: [
     Users,
     Customers,
+    Carts,
+    Orders,
     Media,
     Products,
     Variants,
@@ -94,7 +103,11 @@ export default buildConfig({
     CareGuides,
     AuditLogs,
   ],
-  globals: [StoreSettings],
+  globals: [StoreSettings, GiftNoteSettings],
+  jobs: {
+    tasks: [expireOrderReservationsTask, sendOrderConfirmationTask],
+    autoRun: [{ cron: '* * * * *', limit: 10 }],
+  },
   editor: lexicalEditor(),
   secret,
   db: postgresAdapter({ pool: { connectionString: databaseUrl }, push: false }),

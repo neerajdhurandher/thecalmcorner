@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ProductCard } from '../../components/storefront/ProductCard'
+import { siteImages } from '../../shared/images'
 import { getProducts } from '../../storefront/catalog'
 
 const categories = [
@@ -8,25 +9,25 @@ const categories = [
     title: 'The Green Edit',
     description: 'Living greenery for little everyday rituals.',
     type: 'live_plant',
-    image: '/collections/the-green-edit.webp',
+    image: siteImages.home.collections.greenEdit,
   },
   {
     title: 'The Glow Edit',
     description: 'A softer light for slower evenings.',
     type: 'candle',
-    image: '/collections/the-glow-edit.webp',
+    image: siteImages.home.collections.glowEdit,
   },
   {
     title: 'Artificial Botanicals',
     description: 'A touch of green, made to last.',
     type: 'artificial_plant',
-    image: '/collections/artificial-botanicals.webp',
+    image: siteImages.home.collections.artificialBotanicals,
   },
   {
     title: 'The Calm Duo',
     description: 'A little green and a little glow, together.',
     type: 'bundle',
-    image: '/collections/the-calm-duo.webp',
+    image: siteImages.home.collections.calmDuo,
   },
 ]
 
@@ -101,7 +102,7 @@ export default async function Home() {
         <div className="wrap split">
           <div className="philosophy-art">
             <Image
-              src="/banners/our-philosophy.webp"
+              src={siteImages.home.philosophyBanner}
               alt=""
               fill
               sizes="(max-width: 767px) 100vw, 50vw"
@@ -150,7 +151,7 @@ export default async function Home() {
         {featured.docs.length ? (
           <div className="product-grid featured">
             {featured.docs.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} showViewButton />
             ))}
           </div>
         ) : (

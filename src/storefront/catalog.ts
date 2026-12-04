@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import { cache } from 'react'
+import { checkDeliveryEligibility } from '../commerce/delivery-rules'
 import config from '../payload.config'
 import type { Product } from '../payload-types'
 import { findProducts, type CatalogFilters } from '../search/products'
@@ -98,14 +99,13 @@ export async function checkDelivery(
   pincode: string,
   shippingClass: Product['shippingClass'],
 ) {
-  if (!/^[1-9][0-9]{5}$/.test(pincode)) {
-    return { ok: false, message: 'Enter a valid 6-digit Indian PIN code.' }
+  const items = [{ title: 'Product', shippingClass }]
+  const initialCheck = checkDeliveryEligibility(pincode, items, false)
+  if (!initialCheck.ok && initialCheck.reason !== 'live_plant_unavailable') {
+    return initialCheck
   }
   if (shippingClass !== 'live_plant_bengaluru') {
-    return {
-      ok: true,
-      message: 'This product is eligible for PAN-India delivery.',
-    }
+    return checkDeliveryEligibility(pincode, items, false)
   }
   const payload = await getStore()
   const { docs } = await payload.find({
@@ -117,13 +117,8 @@ export async function checkDelivery(
     depth: 0,
     overrideAccess: true,
   })
-  if (!docs[0]) {
-    return {
-      ok: false,
-      message:
-        'Live plant delivery is not currently available for this PIN code.',
-    }
-  }
+  const eligibility = checkDeliveryEligibility(pincode, items, Boolean(docs[0]))
+  if (!eligibility.ok) return eligibility
   const { etaMinDays, etaMaxDays } = docs[0]
   const eta =
     etaMinDays === 0 && etaMaxDays === 1

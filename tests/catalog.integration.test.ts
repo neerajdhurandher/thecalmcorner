@@ -2,6 +2,24 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  createCart,
+  createCartToken,
+  findCartByToken,
+  getCartSnapshot,
+  resolveCartItem,
+} from '../src/commerce/cart/service'
+import {
+  cancelCheckoutOrder,
+  createCheckout,
+  getOrderForAccess,
+  processMockPayment,
+} from '../src/commerce/checkout'
+import {
+  fulfillOrder,
+  releaseExpiredReservations,
+} from '../src/commerce/inventory/reservations'
+import { getMockPaymentProvider } from '../src/commerce/payments/runtime'
 import type { Customer, Product, User, Variant } from '../src/payload-types'
 
 const databaseUrl = process.env.TEST_DATABASE_URL
@@ -395,6 +413,318 @@ describe.skipIf(!databaseUrl)('Phase 2 catalog, inventory and coupons', () => {
       expect(await onHand(variant.id)).toMatchObject({
         onHand: 0,
         available: 0,
+      })
+    })
+  })
+
+  describe('commerce checkout', () => {
+    const address = {
+      email: `checkout-${run}@example.test`,
+      recipient: 'Test customer',
+      phone: '9000000000',
+      addressLine1: '1 Test Lane',
+      city: 'New Delhi',
+      state: 'Delhi',
+      pincode: '110001',
+    }
+
+    async function stockedVariant(name: string, extra: Partial<Product> = {}) {
+      const product = await newProduct(name, extra)
+      const variant = await newVariant(product, name, 49900)
+      await publish(product)
+      await adjust(variant, 1, 'opening_stock')
+      return variant
+    }
+
+    async function bag(variant: Variant, couponCode?: string) {
+      const token = createCartToken()
+      const cart = await createCart(payload, token)
+      await payload.update({
+        collection: 'carts',
+        id: cart.id,
+        data: { items: [{ variant: variant.id, quantity: 1 }], couponCode },
+      })
+      return token
+    }
+
+    it('prices a configured duo and reserves its components instead of its own stock', async () => {
+      const first = await stockedVariant('duo-first')
+      const second = await stockedVariant('duo-second')
+      const product = await newProduct('duo-configured', {
+        type: 'bundle',
+        bundleConfig: {
+          discountType: 'percent',
+          discountValue: 10,
+          items: [
+            { variant: first.id, quantity: 1 },
+            { variant: second.id, quantity: 1 },
+          ],
+        },
+      })
+      const duo = await newVariant(product, 'duo-configured', 89820)
+      await publish(product)
+      await adjust(duo, 1, 'opening_stock')
+
+      const { orderId } = await createCheckout(payload, await bag(duo), address)
+      const order = await payload.findByID({
+        collection: 'orders',
+        id: orderId,
+      })
+      expect(order.subtotalPaise).toBe(89820)
+      expect(await onHand(first.id)).toMatchObject({ reserved: 1 })
+      expect(await onHand(second.id)).toMatchObject({ reserved: 1 })
+      expect(await onHand(duo.id)).toMatchObject({ reserved: 0, available: 1 })
+    })
+
+    it('records the regular gift-note price on orders placed during a free offer', async () => {
+      const variant = await stockedVariant('gift-free')
+      const token = createCartToken()
+      const cart = await createCart(payload, token)
+      await payload.update({
+        collection: 'carts',
+        id: cart.id,
+        data: {
+          items: [{ variant: variant.id, quantity: 1 }],
+          giftEnabled: true,
+          giftRecipient: 'Friend',
+        },
+      })
+      await payload.updateGlobal({
+        slug: 'gift-note-settings',
+        data: { pricePaise: 5000, freeEnabled: true, freeUntil: null },
+      })
+      try {
+        const { orderId } = await createCheckout(payload, token, address)
+        const order = await payload.findByID({
+          collection: 'orders',
+          id: orderId,
+        })
+        expect(order).toMatchObject({
+          giftEnabled: true,
+          giftNotePaise: 0,
+          giftNoteRegularPaise: 5000,
+        })
+      } finally {
+        await payload.updateGlobal({
+          slug: 'gift-note-settings',
+          data: { freeEnabled: false },
+        })
+      }
+    })
+
+    it('keeps an unconfigured duo removable and blocks checkout of a mixed bag', async () => {
+      const duo = await stockedVariant('duo-unconfigured', { type: 'bundle' })
+      const valid = await stockedVariant('duo-mixed')
+      await expect(resolveCartItem(payload, duo.id)).rejects.toMatchObject({
+        name: 'CartItemUnavailable',
+      })
+      const token = await bag(duo)
+      const cart = await findCartByToken(payload, token)
+      if (!cart) throw new Error('Missing test bag.')
+      const mixed = await payload.update({
+        collection: 'carts',
+        id: cart.id,
+        data: {
+          items: [
+            { variant: duo.id, quantity: 1 },
+            { variant: valid.id, quantity: 1 },
+          ],
+        },
+      })
+      const snapshot = await getCartSnapshot(payload, mixed)
+      expect(snapshot.unavailableItems).toMatchObject([
+        { variantId: duo.id, productTitle: 'duo-unconfigured', quantity: 1 },
+      ])
+      expect(snapshot.itemViews).toMatchObject([{ variantId: valid.id }])
+      await expect(
+        createCheckout(payload, token, address),
+      ).rejects.toMatchObject({
+        code: 'item_unavailable',
+      })
+      expect(await onHand(valid.id)).toMatchObject({
+        reserved: 0,
+        available: 1,
+      })
+      expect(
+        await payload.count({
+          collection: 'orders',
+          where: { cart: { equals: cart.id } },
+        }),
+      ).toMatchObject({ totalDocs: 0 })
+    })
+
+    it('sells the last unit only once and consumes its reservation on fulfillment', async () => {
+      const variant = await stockedVariant('last-unit')
+      const [first, second] = await Promise.all([bag(variant), bag(variant)])
+      const outcomes = await Promise.allSettled([
+        createCheckout(payload, first, address),
+        createCheckout(payload, second, address),
+      ])
+      expect(outcomes).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ status: 'fulfilled' }),
+          expect.objectContaining({
+            status: 'rejected',
+            reason: expect.objectContaining({ code: 'out_of_stock' }),
+          }),
+        ]),
+      )
+      expect(await onHand(variant.id)).toMatchObject({
+        onHand: 1,
+        reserved: 1,
+        available: 0,
+      })
+
+      const completed = outcomes.find(
+        (outcome) => outcome.status === 'fulfilled',
+      )
+      if (!completed) throw new Error('No checkout succeeded.')
+      const { orderNumber, accessToken } = completed.value
+      await expect(
+        getOrderForAccess(payload, orderNumber, createCartToken()),
+      ).resolves.toBeNull()
+      const order = await getOrderForAccess(payload, orderNumber, accessToken)
+      expect(order).toMatchObject({
+        status: 'pending_payment',
+        shippingPaise: 0,
+        totalPaise: 49900,
+      })
+      if (!order?.providerOrderId)
+        throw new Error('Missing mock payment session.')
+      const provider = getMockPaymentProvider()
+      const paymentId = `checkout-test-${order.orderNumber}`
+      provider.simulatePayment(order.providerOrderId, 'paid', paymentId)
+      await expect(
+        provider.verifyPayment({
+          providerOrderId: order.providerOrderId,
+          paymentId,
+        }),
+      ).resolves.toMatchObject({ status: 'paid', amountPaise: 49900 })
+      await processMockPayment(payload, order.id, paymentId)
+      await processMockPayment(payload, order.id, paymentId)
+      const jobs = await payload.find({
+        collection: 'payload-jobs',
+        where: { taskSlug: { equals: 'send-order-confirmation' } },
+      })
+      expect(
+        jobs.docs.filter(
+          ({ input }) =>
+            input !== null &&
+            typeof input === 'object' &&
+            'orderId' in input &&
+            input.orderId === order.id,
+        ),
+      ).toHaveLength(1)
+      await expect(fulfillOrder(payload, order.id)).resolves.toMatchObject({
+        status: 'fulfilled',
+      })
+      await fulfillOrder(payload, order.id)
+      expect(await onHand(variant.id)).toMatchObject({
+        onHand: 0,
+        reserved: 0,
+        available: 0,
+      })
+    })
+
+    it('serializes the final coupon redemption and releases it on cancellation or expiry', async () => {
+      const coupon = await payload.create({
+        collection: 'coupons',
+        data: {
+          code: sku('checkout'),
+          active: true,
+          type: 'fixed',
+          value: 1000,
+          usageLimit: 1,
+        },
+      })
+      const variants = await Promise.all([
+        stockedVariant('coupon-first'),
+        stockedVariant('coupon-second'),
+      ])
+      const tokens = await Promise.all(
+        variants.map((variant) => bag(variant, coupon.code)),
+      )
+      const outcomes = await Promise.allSettled(
+        tokens.map((token) => createCheckout(payload, token, address)),
+      )
+      expect(outcomes).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ status: 'fulfilled' }),
+          expect.objectContaining({
+            status: 'rejected',
+            reason: expect.objectContaining({ code: 'coupon_invalid' }),
+          }),
+        ]),
+      )
+      const winnerIndex = outcomes.findIndex(
+        (outcome) => outcome.status === 'fulfilled',
+      )
+      const winner = outcomes[winnerIndex]
+      const loserIndex = 1 - winnerIndex
+      if (winner?.status !== 'fulfilled')
+        throw new Error('No checkout succeeded.')
+      expect(await onHand(variants[loserIndex].id)).toMatchObject({
+        reserved: 0,
+        available: 1,
+      })
+      const couponUse = async () =>
+        (await payload.findByID({ collection: 'coupons', id: coupon.id }))
+          .usedCount
+      expect(await couponUse()).toBe(1)
+
+      const order = await payload.findByID({
+        collection: 'orders',
+        id: winner.value.orderId,
+      })
+      expect(order).toMatchObject({
+        discountPaise: 1000,
+        shippingPaise: 9900,
+        totalPaise: 58800,
+      })
+      await expect(cancelCheckoutOrder(payload, order)).resolves.toBe(true)
+      expect(await couponUse()).toBe(0)
+      expect(await onHand(variants[winnerIndex].id)).toMatchObject({
+        reserved: 0,
+        available: 1,
+      })
+      expect(await findCartByToken(payload, tokens[winnerIndex])).toMatchObject(
+        { status: 'active' },
+      )
+
+      const retry = await createCheckout(payload, tokens[loserIndex], address)
+      await payload.update({
+        collection: 'orders',
+        id: retry.orderId,
+        data: { reservationExpiresAt: new Date(0).toISOString() },
+      })
+      await expect(releaseExpiredReservations(payload)).resolves.toBe(1)
+      expect(await couponUse()).toBe(0)
+      expect(await onHand(variants[loserIndex].id)).toMatchObject({
+        reserved: 0,
+        available: 1,
+      })
+      expect(
+        await payload.findByID({ collection: 'orders', id: retry.orderId }),
+      ).toMatchObject({
+        status: 'payment_failed',
+        paymentStatus: 'failed',
+      })
+    })
+
+    it('rejects live plant checkout outside enabled delivery PINs without reserving stock', async () => {
+      const variant = await stockedVariant('delivery-only', {
+        type: 'live_plant',
+        shippingClass: 'live_plant_bengaluru',
+      })
+      const token = await bag(variant)
+      await expect(
+        createCheckout(payload, token, address),
+      ).rejects.toMatchObject({
+        code: 'delivery_unavailable',
+      })
+      expect(await onHand(variant.id)).toMatchObject({
+        reserved: 0,
+        available: 1,
       })
     })
   })
